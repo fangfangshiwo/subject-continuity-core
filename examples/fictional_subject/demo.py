@@ -13,7 +13,6 @@ from subject_continuity import (
     SubjectPipeline,
 )
 
-
 HERE = Path(__file__).parent
 
 
