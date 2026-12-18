@@ -35,7 +35,7 @@ class IdentityKernel:
     version: int = 1
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "IdentityKernel":
+    def from_dict(cls, data: dict[str, Any]) -> IdentityKernel:
         return cls(
             subject_id=str(data["subject_id"]),
             name=str(data["name"]),
@@ -62,7 +62,7 @@ class SelfState:
     updated_at: str = field(default_factory=utc_now)
 
     @classmethod
-    def empty(cls) -> "SelfState":
+    def empty(cls) -> SelfState:
         return cls(focus="No active focus")
 
 
