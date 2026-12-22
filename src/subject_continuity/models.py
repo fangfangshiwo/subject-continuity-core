@@ -84,4 +84,3 @@ class ChangeProposal:
             raise ValueError("Change reason cannot be empty")
         if not self.source.strip():
             raise ValueError("Change source cannot be empty")
-

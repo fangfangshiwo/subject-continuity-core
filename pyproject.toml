@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "subject-continuity-core"
-version = "0.1.0"
-description = "A model-independent architecture for traceable AI subject continuity."
+version = "0.2.0"
+description = "A runnable local-memory community edition for traceable AI subject continuity."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Fang & Yan" }]
-keywords = ["ai", "identity", "continuity", "provenance", "agents"]
+keywords = ["ai", "identity", "continuity", "memory", "provenance", "agents"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: MIT License",
@@ -21,6 +21,9 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = []
+
+[project.scripts]
+subject-continuity = "subject_continuity.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]

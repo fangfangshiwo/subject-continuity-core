@@ -20,4 +20,3 @@ class EchoEngine:
                 name = line.removeprefix("Name: ")
                 break
         return f"{name} received: {user_input}"
-

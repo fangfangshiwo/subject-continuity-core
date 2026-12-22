@@ -43,4 +43,3 @@ def test_external_change_cannot_claim_subject_authorship() -> None:
     decision = ChangeGovernance().evaluate(proposal, make_identity())
 
     assert decision.allowed is False
-

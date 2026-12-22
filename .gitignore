@@ -9,10 +9,15 @@ dist/
 build/
 .env
 .env.*
+.subject-continuity/
+config.local.json
 private/
 data/
 secrets/
 *.db
 *.sqlite*
+*.jsonl
 identity.local.json
+.coverage
+htmlcov/
 

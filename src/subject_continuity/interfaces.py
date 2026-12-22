@@ -10,4 +10,3 @@ class ExternalContextPort(Protocol):
 
     def context_for(self, user_input: str) -> str:
         """Return an opaque, pre-authorized context fragment."""
-

@@ -14,9 +14,7 @@ class ChangeDecision:
 
 
 class ChangeGovernance:
-    def evaluate(
-        self, proposal: ChangeProposal, identity: IdentityKernel
-    ) -> ChangeDecision:
+    def evaluate(self, proposal: ChangeProposal, identity: IdentityKernel) -> ChangeDecision:
         reasons: list[str] = []
         if proposal.target in identity.protected_fields and proposal.authorship not in {
             Authorship.USER,
@@ -28,4 +26,3 @@ class ChangeGovernance:
         ):
             reasons.append("External-origin change cannot be labeled as subject-authored")
         return ChangeDecision(allowed=not reasons, reasons=tuple(reasons))
-

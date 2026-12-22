@@ -46,4 +46,3 @@ def test_pipeline_accepts_only_opaque_external_context() -> None:
     )
 
     assert pipeline.run_turn("Hello").response == "Aurora received: Hello"
-

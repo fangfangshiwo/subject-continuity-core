@@ -62,4 +62,3 @@ CONTINUITY RULES
             identity_version=identity.version,
             state_revision=state.revision,
         )
-

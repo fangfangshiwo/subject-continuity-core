@@ -51,4 +51,3 @@ class SubjectPipeline:
             identity_version=compiled.identity_version,
             state_revision=compiled.state_revision,
         )
-

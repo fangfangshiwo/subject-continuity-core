@@ -16,4 +16,3 @@ def test_compiler_contains_identity_and_state_versions() -> None:
     assert compiled.identity_version == 3
     assert compiled.state_revision == 7
     assert "Keep authorship explicit" in compiled.system_text
-
