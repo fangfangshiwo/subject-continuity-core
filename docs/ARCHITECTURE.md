@@ -29,6 +29,15 @@ private governance service.
 4. Each result carries a Source ID that points to the local record. / 每条结果携带指向本地记录的来源编号。
 5. If embedding fails, the request continues with BM25 only. / 向量服务失败时，本次请求继续使用 BM25。
 
+Question search uses the existing index. It looks for complete coverage first, then retrieves
+partial matches using adjacent Han pairs and whole words. Literal matches and higher coverage
+rank first within the keyword list. Without FTS5 the same checks run on a scan of confirmed
+records. A compound identifier such as B-12 must match in either channel.
+
+自然问句检索沿用现有索引，先保留覆盖全部关键词的记录，再用连续汉字对和完整单词补充候选。
+关键词排序优先考虑原文命中和覆盖度。没有全文索引时，同样的检查逐条作用于已确认记忆。
+查询中的 B-12 等复合编号在关键词和向量两路都要核对。
+
 The embedding model is a retrieval component, not the conversational model. / 向量模型只负责检索，不负责聊天回答。
 
 ## Write authority / 写入权限

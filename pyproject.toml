@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "subject-continuity-core"
-version = "0.2.0"
+version = "0.2.1"
 description = "A runnable local-memory community edition for traceable AI subject continuity."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -7,11 +7,12 @@ explicitly after user confirmation.
 
 from __future__ import annotations
 
+import heapq
 import json
 import math
 import os
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,6 +20,8 @@ from typing import Protocol
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
+
+from .lexical import LexicalQuery
 
 DEFAULT_EMBEDDING_MODEL = "qwen3-embedding:0.6b-q8_0"
 
@@ -60,14 +63,6 @@ def _fts_text(text: str) -> str:
     if word:
         parts.append("".join(word))
     return " ".join(parts)
-
-
-def _fts_query(text: str) -> str:
-    tokens = _fts_text(text).split()
-    if not tokens:
-        return ""
-    quoted = [f'"{token.replace(chr(34), chr(34) * 2)}"' for token in tokens]
-    return " AND ".join(quoted)
 
 
 def _cosine_similarity(left: Sequence[float], right: Sequence[float]) -> float:
@@ -439,8 +434,9 @@ class LocalMemoryStore:
         if not query or limit < 1:
             return []
         candidate_limit = max(limit * 4, 20)
-        keyword_ids = self._keyword_search(query, candidate_limit)
-        vector_ids = self._vector_search(query, candidate_limit)
+        plan = LexicalQuery.parse(query)
+        keyword_ids = self._keyword_search(plan, candidate_limit)
+        vector_ids = self._vector_search(query, plan, candidate_limit)
 
         ranks: dict[str, dict[str, int]] = {}
         for rank, memory_id in enumerate(keyword_ids, start=1):
@@ -496,46 +492,55 @@ class LocalMemoryStore:
             return None
         return vector
 
-    def _keyword_search(self, query: str, limit: int) -> list[str]:
-        ids: list[str] = []
+    def _keyword_search(self, plan: LexicalQuery, limit: int) -> list[str]:
+        if not plan.terms:
+            return []
+
+        def rank(rows: Iterable[sqlite3.Row]) -> list[str]:
+            # Stable ties preserve BM25 order. Keep the scan fallback bounded in memory.
+            matches = (
+                (score, row["memory_id"])
+                for row in rows
+                if (score := plan.score(row["content"])) is not None
+            )
+            return [item[1] for item in heapq.nlargest(limit, matches, key=lambda x: x[0])]
+
         if self._fts_enabled:
-            fts_query = _fts_query(query)
-            if fts_query:
-                try:
+            try:
+                candidates: dict[str, sqlite3.Row] = {}
+                for expression in plan.expressions():
                     rows = self._connection.execute(
                         """
-                        SELECT memory_id, bm25(memories_fts) AS rank
-                        FROM memories_fts WHERE memories_fts MATCH ?
-                        ORDER BY rank ASC LIMIT ?
+                        SELECT m.memory_id, m.content
+                        FROM memories_fts JOIN memories AS m USING (memory_id)
+                        WHERE memories_fts MATCH ?
+                        ORDER BY instr(lower(m.content), lower(?)) > 0 DESC,
+                                 bm25(memories_fts), m.rowid
+                        LIMIT ?
                         """,
-                        (fts_query, limit),
-                    ).fetchall()
-                    ids.extend(row["memory_id"] for row in rows)
-                except sqlite3.OperationalError:
-                    pass
+                        (expression, plan.literal, limit * 4),
+                    )
+                    for row in rows:
+                        candidates.setdefault(row["memory_id"], row)
+                return rank(candidates.values())
+            except sqlite3.OperationalError:
+                pass
 
-        # LIKE also handles short or unsegmented substrings that FTS tokenization misses.
-        rows = self._connection.execute(
-            """
-            SELECT memory_id FROM memories WHERE content LIKE ?
-            ORDER BY updated_at DESC LIMIT ?
-            """,
-            (f"%{query}%", limit),
-        ).fetchall()
-        for row in rows:
-            if row["memory_id"] not in ids:
-                ids.append(row["memory_id"])
-        return ids[:limit]
+        return rank(
+            self._connection.execute("SELECT memory_id, content FROM memories ORDER BY rowid")
+        )
 
-    def _vector_search(self, query: str, limit: int) -> list[str]:
+    def _vector_search(self, query: str, plan: LexicalQuery, limit: int) -> list[str]:
         query_vector = self._safe_embed(query)
         if query_vector is None:
             return []
         rows = self._connection.execute(
-            "SELECT memory_id, embedding_json FROM memories WHERE embedding_json IS NOT NULL"
-        ).fetchall()
+            "SELECT memory_id, content, embedding_json FROM memories WHERE embedding_json IS NOT NULL"
+        )
         scored: list[tuple[float, str]] = []
         for row in rows:
+            if not plan.allows(row["content"]):
+                continue
             try:
                 vector = [float(value) for value in json.loads(row["embedding_json"])]
             except (TypeError, ValueError, json.JSONDecodeError):

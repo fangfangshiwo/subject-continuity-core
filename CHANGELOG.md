@@ -1,5 +1,12 @@
 # Changelog / 更新日志
 
+## 0.2.1 - Question retrieval / 自然问句检索
+
+- Search confirmed records using adjacent Han characters and word coverage. / 使用相邻汉字和单词覆盖度检索已确认记忆。
+- Reserve candidates for complete keyword matches before widening the search. / 优先保留完整命中，再扩大候选范围。
+- Check compound identifiers in keyword and vector results. / 在关键词和向量结果中核对复合编号。
+- Keep storage, write permissions, source IDs and model interfaces unchanged. / 保持存储结构、写入权限、来源编号和模型接口不变。
+
 ## 0.2.0 - Community memory edition / 社区记忆版
 
 - Added local SQLite memory storage and explicit CRUD. / 加入本地 SQLite 记忆存储与显式增删改查。

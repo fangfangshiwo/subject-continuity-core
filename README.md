@@ -18,6 +18,7 @@ Subject Continuity Core 将小型主体连续性参考架构与本地、可检�
 
 - **Local SQLite storage / 本地 SQLite 存储** — memories stay on the user's machine by default. / 记忆默认保存在用户本机。
 - **FTS5 + BM25 retrieval / FTS5 + BM25 关键词检索** — works without an embedding model. / 没有向量模型也能运行。
+- **Question search / 自然问句检索** — matches adjacent Chinese characters, words and identifiers without requiring the whole question. / 可按连续汉字、单词和编号找回记忆，无须复述整句。
 - **Optional semantic retrieval / 可选语义检索** — uses Ollama and `qwen3-embedding:0.6b-q8_0`. / 通过 Ollama 使用 `qwen3-embedding:0.6b-q8_0`。
 - **RRF fusion / RRF 倒数排名融合** — combines keyword and vector rankings and removes duplicates. / 融合关键词与向量排序并去重。
 - **Source IDs / 来源编号** — every recalled memory can be traced to a stored record. / 每条召回记忆都能追溯到存储记录。
@@ -127,8 +128,8 @@ is not a security boundary.
 
 ## Status / 状态
 
-Version 0.2.0 is an alpha community-memory edition. It is a runnable reference implementation,
-not a full private continuity product. / 0.2.0 是 Alpha 社区记忆版：它是可运行的参考实现，不是完整私有连续性产品。
+Version 0.2.1 is an alpha community-memory edition. It is a runnable reference implementation,
+not a full private continuity product. / 0.2.1 是 Alpha 社区记忆版：它是可运行的参考实现，不是完整私有连续性产品。
 
 ## License / 许可证
 
